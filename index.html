@@ -1,0 +1,687 @@
+
+<style>
+  .portfolio-disclaimer {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    width: 100%;
+    background: #7A1F1F;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    text-align: center;
+    border-bottom: 3px solid #4a1212;
+  }
+  .portfolio-disclaimer strong { font-weight: 700; }
+  .portfolio-disclaimer a { color: #ffffff; text-decoration: underline; font-weight: 700; }
+  @media (max-width: 640px) {
+    .portfolio-disclaimer { font-size: 12px; padding: 10px 12px; }
+  }
+
+  .kd { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .kd-hdr { border-bottom: 0.5px solid var(--color-border-tertiary); padding: 13px 16px 11px; display: flex; align-items: flex-start; justify-content: space-between; }
+  .kd-org { font-size: 10px; letter-spacing: 0.15em; color: var(--color-text-secondary); font-family: var(--font-mono); margin-bottom: 2px; }
+  .kd-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .kd-sub { font-size: 10px; color: var(--color-text-secondary); font-family: var(--font-mono); margin-top: 2px; }
+  .kd-hdr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .period-tabs { display: flex; gap: 4px; }
+  .period-btn { font-size: 10px; font-family: var(--font-mono); padding: 3px 9px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+  .period-btn.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-secondary); }
+  .live-row { display: flex; align-items: center; gap: 5px; font-size: 10px; font-family: var(--font-mono); color: #1D9E75; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .kd-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+
+  .summary-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .sum-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .sum-label { font-size: 10px; color: var(--color-text-secondary); font-family: var(--font-mono); }
+  .sum-val { font-size: 22px; font-weight: 500; line-height: 1.1; }
+  .sum-delta { font-size: 10px; font-family: var(--font-mono); }
+  .sv-green { color: #0F6E56; } .sv-amber { color: #854F0B; } .sv-red { color: #791F1F; }
+  .sv-blue { color: #0C447C; } .sv-purple { color: #3C3489; }
+  .dd-up { color: #1D9E75; } .dd-dn { color: #A32D2D; } .dd-warn { color: #BA7517; }
+
+  .section-label { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); letter-spacing: 0.12em; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 8px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grid-21 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+  .grid-12 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+
+  .card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 11px 13px; }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .card-title { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); letter-spacing: 0.1em; }
+  .pill { font-size: 9px; font-family: var(--font-mono); padding: 2px 7px; border-radius: var(--border-radius-md); }
+  .pg { background: #EAF3DE; color: #3B6D11; }
+  .pa { background: #FAEEDA; color: #854F0B; }
+  .pr { background: #FCEBEB; color: #A32D2D; }
+  .pb { background: #E6F1FB; color: #185FA5; }
+  .pp { background: #EEEDFE; color: #534AB7; }
+
+  .kpi-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .kpi-row:last-child { border-bottom: none; }
+  .kpi-name { font-size: 11px; color: var(--color-text-primary); flex: 1; min-width: 0; }
+  .kpi-target { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); min-width: 40px; text-align: right; }
+  .kpi-actual { font-size: 12px; font-family: var(--font-mono); font-weight: 500; min-width: 44px; text-align: right; }
+  .kpi-status { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+  .ks-g { background: #EAF3DE; color: #3B6D11; }
+  .ks-a { background: #FAEEDA; color: #854F0B; }
+  .ks-r { background: #FCEBEB; color: #A32D2D; }
+  .kpi-bar-wrap { width: 54px; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+  .kpi-bar { height: 100%; border-radius: 2px; }
+
+  .sla-row { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .sla-row:last-child { border-bottom: none; }
+  .sla-name { font-size: 11px; color: var(--color-text-primary); flex: 1; }
+  .sla-pct { font-size: 12px; font-family: var(--font-mono); font-weight: 500; min-width: 38px; text-align: right; }
+  .sla-track { width: 70px; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+  .sla-fill { height: 100%; border-radius: 2px; }
+  .sla-target { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); min-width: 36px; }
+
+  .trend-mini { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
+  .tb { width: 5px; border-radius: 1px; }
+
+  .scorecard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .score-tile { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .score-domain { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); }
+  .score-val { font-size: 20px; font-weight: 500; }
+  .score-bar-wrap { height: 3px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+  .score-bar { height: 100%; border-radius: 2px; }
+  .score-delta { font-size: 10px; font-family: var(--font-mono); }
+
+  .breach-row { display: flex; gap: 7px; align-items: flex-start; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .breach-row:last-child { border-bottom: none; }
+  .breach-sev { width: 4px; border-radius: 0; min-height: 32px; flex-shrink: 0; }
+  .bs-r { background: #E24B4A; } .bs-a { background: #BA7517; }
+  .breach-platform { font-size: 10px; font-family: var(--font-mono); background: var(--color-background-secondary); color: var(--color-text-secondary); padding: 1px 5px; border-radius: var(--border-radius-md); white-space: nowrap; flex-shrink: 0; }
+  .breach-desc { font-size: 11px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; flex: 1; }
+  .breach-meta { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); margin-top: 1px; }
+  .breach-status { font-size: 9px; font-family: var(--font-mono); padding: 1px 5px; border-radius: var(--border-radius-md); white-space: nowrap; flex-shrink: 0; align-self: center; }
+
+  .kd-footer { border-top: 0.5px solid var(--color-border-tertiary); padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); }
+  .footer-meta span { color: var(--color-text-primary); }
+</style>
+
+<div class="portfolio-disclaimer">
+  ⚠ <strong>Fictional company &amp; data — independent portfolio exercise by Divan Gerber.</strong>
+  All organizations, figures, and scenarios on this site are simulated for demonstration purposes.
+  Not a role held or real employer information. The "Live" indicator below shows the local time only — it is not connected to a real monitoring system.
+  <a href="#about-this-portfolio">Read more</a>
+</div>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">MedRetail Group South Africa Executive KPI and SLA Dashboard — Q2 FY2025 performance scorecard across technology, commercial, clinical and operational domains.</h2>
+
+<div class="kd">
+
+  <div class="kd-hdr">
+    <div>
+      <div class="kd-org">MedRetail Group South Africa</div>
+      <div class="kd-title">Executive KPI &amp; SLA Dashboard</div>
+      <div class="kd-sub">Q2 FY2025 · ExCo &amp; Board Technology Committee · Restricted</div>
+    </div>
+    <div class="kd-hdr-right">
+      <div class="period-tabs">
+        <button class="period-btn active">MTD</button>
+        <button class="period-btn">QTD</button>
+        <button class="period-btn">YTD</button>
+        <button class="period-btn">FY25</button>
+      </div>
+      <div class="live-row"><div class="live-dot"></div><span id="kd-ts">Live — loading...</span></div>
+    </div>
+  </div>
+
+  <div class="kd-body">
+
+    <div class="summary-strip">
+      <div class="sum-card">
+        <div class="sum-label">KPIs on target</div>
+        <div class="sum-val sv-green">24<span style="font-size:13px;font-weight:400;">/38</span></div>
+        <div class="sum-delta dd-warn">63% — below 75% goal</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">SLAs met MTD</div>
+        <div class="sum-val sv-blue">8<span style="font-size:13px;font-weight:400;">/11</span></div>
+        <div class="sum-delta dd-warn">3 below target</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">SLA breaches</div>
+        <div class="sum-val sv-red">6</div>
+        <div class="sum-delta dd-dn">↑ +2 vs Q1</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Overall health</div>
+        <div class="sum-val sv-amber">6.8<span style="font-size:13px;font-weight:400;">/10</span></div>
+        <div class="sum-delta dd-warn">Target: 8.0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Portfolio uptime</div>
+        <div class="sum-val sv-green">99.2<span style="font-size:13px;font-weight:400;">%</span></div>
+        <div class="sum-delta dd-up">↑ +0.3pp</div>
+      </div>
+    </div>
+
+    <div class="grid-21">
+
+      <div>
+        <div class="section-label">Technology &amp; platform KPIs</div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Infrastructure &amp; reliability</div><div class="pill pg">7 on target</div></div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Platform SLA — all systems</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:99%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">≥99%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">99.2%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Mean time to restore</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:76%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">&lt;30m</div>
+            <div class="kpi-actual" style="color:#854F0B;">38m</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Change failure rate</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:84%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">&lt;5%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">4.2%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Deployment frequency</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:82%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">≥3×/wk</div>
+            <div class="kpi-actual" style="color:#0F6E56;">4.1×</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Lead time for changes</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:90%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">&lt;3d</div>
+            <div class="kpi-actual" style="color:#0F6E56;">2.1d</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-r"><i class="ti ti-x" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">EDR coverage — stores</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:41%;background:#E24B4A;"></div></div>
+            <div class="kpi-target">≥90%</div>
+            <div class="kpi-actual" style="color:#791F1F;">41%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">SAST pipeline coverage</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:61%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">100%</div>
+            <div class="kpi-actual" style="color:#854F0B;">61%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Cyber posture score</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:71%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">≥80</div>
+            <div class="kpi-actual" style="color:#854F0B;">71</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Critical vulns unpatched</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:30%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">≤3</div>
+            <div class="kpi-actual" style="color:#854F0B;">7</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;">
+          <div class="card-hd"><div class="card-title">Transformation programme KPIs</div><div class="pill pa">2 critical</div></div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-r"><i class="ti ti-x" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">ERP programme completion</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:38%;background:#E24B4A;"></div></div>
+            <div class="kpi-target">65%</div>
+            <div class="kpi-actual" style="color:#791F1F;">38%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-r"><i class="ti ti-x" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">POS rollout — stores complete</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:29%;background:#E24B4A;"></div></div>
+            <div class="kpi-target">54%</div>
+            <div class="kpi-actual" style="color:#791F1F;">29%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">AI platform completion</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:72%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">70%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">72%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">eCommerce replatform</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:84%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">80%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">84%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Programme benefits realised</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:40%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">R90M</div>
+            <div class="kpi-actual" style="color:#854F0B;">R61M</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Portfolio budget variance</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:50%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">≤R10M</div>
+            <div class="kpi-actual" style="color:#854F0B;">+R42M</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+
+        <div class="section-label">Platform SLA performance</div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Service level — all platforms MTD</div><div class="pill pb">Target ≥99%</div></div>
+          <div class="sla-row">
+            <div class="sla-name">AI analytics platform</div>
+            <div class="sla-track"><div class="sla-fill" style="width:100%;background:#1D9E75;"></div></div>
+            <div class="sla-pct" style="color:#0F6E56;">99.9%</div>
+            <div class="pill pg">Met</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">Cloud estate (Azure)</div>
+            <div class="sla-track"><div class="sla-fill" style="width:100%;background:#1D9E75;"></div></div>
+            <div class="sla-pct" style="color:#0F6E56;">99.9%</div>
+            <div class="pill pg">Met</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">eCommerce platform</div>
+            <div class="sla-track"><div class="sla-fill" style="width:99%;background:#1D9E75;"></div></div>
+            <div class="sla-pct" style="color:#0F6E56;">99.8%</div>
+            <div class="pill pg">Met</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">Support ops centre</div>
+            <div class="sla-track"><div class="sla-fill" style="width:99%;background:#1D9E75;"></div></div>
+            <div class="sla-pct" style="color:#0F6E56;">99.7%</div>
+            <div class="pill pg">Met</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">Loyalty platform</div>
+            <div class="sla-track"><div class="sla-fill" style="width:99%;background:#1D9E75;"></div></div>
+            <div class="sla-pct" style="color:#0F6E56;">99.6%</div>
+            <div class="pill pg">Met</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">Clinical systems (120 fac.)</div>
+            <div class="sla-track"><div class="sla-fill" style="width:99%;background:#1D9E75;"></div></div>
+            <div class="sla-pct" style="color:#0F6E56;">99.4%</div>
+            <div class="pill pg">Met</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">Warehouse management</div>
+            <div class="sla-track"><div class="sla-fill" style="width:98%;background:#378ADD;"></div></div>
+            <div class="sla-pct" style="color:#185FA5;">98.9%</div>
+            <div class="pill pa">Watch</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">POS network (650 stores)</div>
+            <div class="sla-track"><div class="sla-fill" style="width:97%;background:#EF9F27;"></div></div>
+            <div class="sla-pct" style="color:#854F0B;">97.1%</div>
+            <div class="pill pa">Below</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">Legacy ERP</div>
+            <div class="sla-track"><div class="sla-fill" style="width:96%;background:#EF9F27;"></div></div>
+            <div class="sla-pct" style="color:#854F0B;">96.2%</div>
+            <div class="pill pa">Below</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">Distribution centres</div>
+            <div class="sla-track"><div class="sla-fill" style="width:95%;background:#E24B4A;"></div></div>
+            <div class="sla-pct" style="color:#791F1F;">94.8%</div>
+            <div class="pill pr">Breach</div>
+          </div>
+          <div class="sla-row">
+            <div class="sla-name">National network (stores)</div>
+            <div class="sla-track"><div class="sla-fill" style="width:97%;background:#EF9F27;"></div></div>
+            <div class="sla-pct" style="color:#854F0B;">97.4%</div>
+            <div class="pill pa">Below</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><div class="card-title">SLA breach register — active</div><div class="pill pr">6 active</div></div>
+          <div class="breach-row">
+            <div class="breach-sev bs-r"></div>
+            <div class="breach-platform">DC-3</div>
+            <div style="flex:1;min-width:0;"><div class="breach-desc">Distribution Centre 3 — full platform outage</div><div class="breach-meta">Since: 22 May · Duration: 18hr · Owner: VP Infra</div></div>
+            <div class="breach-status pr">Incident active</div>
+          </div>
+          <div class="breach-row">
+            <div class="breach-sev bs-r"></div>
+            <div class="breach-platform">ERP</div>
+            <div style="flex:1;min-width:0;"><div class="breach-desc">Legacy ERP — financial consolidation module degraded</div><div class="breach-meta">Since: 19 May · UAT defect load · Owner: CTO</div></div>
+            <div class="breach-status pa">In remediation</div>
+          </div>
+          <div class="breach-row">
+            <div class="breach-sev bs-a"></div>
+            <div class="breach-platform">POS</div>
+            <div style="flex:1;min-width:0;"><div class="breach-desc">POS network — firmware instability on 110 EOS stores</div><div class="breach-meta">Recurring · 14 events MTD · Owner: VP Retail</div></div>
+            <div class="breach-status pa">Resequencing</div>
+          </div>
+          <div class="breach-row">
+            <div class="breach-sev bs-a"></div>
+            <div class="breach-platform">Network</div>
+            <div style="flex:1;min-width:0;"><div class="breach-desc">WAN connectivity — 23 stores below 10Mbps threshold</div><div class="breach-meta">ISP escalation active · Owner: Infra · Jul target</div></div>
+            <div class="breach-status pa">Escalated</div>
+          </div>
+          <div class="breach-row">
+            <div class="breach-sev bs-a"></div>
+            <div class="breach-platform">WMS</div>
+            <div style="flex:1;min-width:0;"><div class="breach-desc">Warehouse management — batch job latency spike</div><div class="breach-meta">Since: 20 May · 4.2hr avg delay · Owner: Ops</div></div>
+            <div class="breach-status pg">Resolving</div>
+          </div>
+          <div class="breach-row">
+            <div class="breach-sev bs-a"></div>
+            <div class="breach-platform">Clinical</div>
+            <div style="flex:1;min-width:0;"><div class="breach-desc">Clinical portal — auth timeout affecting 8 facilities</div><div class="breach-meta">Intermittent · Identity provider issue · CISO</div></div>
+            <div class="breach-status pa">Monitoring</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Commercial &amp; operational KPIs</div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Commercial technology KPIs</div><div class="pill pg">4 on target</div></div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">eCommerce revenue uplift</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:88%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">R20M</div>
+            <div class="kpi-actual" style="color:#0F6E56;">R22M</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Loyalty active members</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:90%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">2.5M</div>
+            <div class="kpi-actual" style="color:#0F6E56;">2.8M</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Rx script adherence uplift</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:88%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">+8%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">+11%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Customer churn reduction</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:80%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">2%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">2.4%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Digital transaction share</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:58%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">35%</div>
+            <div class="kpi-actual" style="color:#854F0B;">28%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">AI value realised (R98M target)</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:40%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">R50M</div>
+            <div class="kpi-actual" style="color:#854F0B;">R39M</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Governance &amp; compliance KPIs</div><div class="pill pa">3 below</div></div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">AI governance maturity</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:64%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">4.0/5</div>
+            <div class="kpi-actual" style="color:#854F0B;">3.2</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Policy compliance rate</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:82%;background:#378ADD;"></div></div>
+            <div class="kpi-target">90%</div>
+            <div class="kpi-actual" style="color:#185FA5;">82%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-r"><i class="ti ti-x" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Audit closure rate</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:61%;background:#E24B4A;"></div></div>
+            <div class="kpi-target">80%</div>
+            <div class="kpi-actual" style="color:#791F1F;">61%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">POPIA compliance score</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:74%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">90%</div>
+            <div class="kpi-actual" style="color:#854F0B;">74%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Risk appetite score</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:50%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">≤60</div>
+            <div class="kpi-actual" style="color:#854F0B;">74</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Governance maturity</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:68%;background:#378ADD;"></div></div>
+            <div class="kpi-target">3.0/5</div>
+            <div class="kpi-actual" style="color:#185FA5;">3.4</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Support ops &amp; service KPIs</div><div class="pill pg">3 on target</div></div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">First call resolution rate</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:82%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">78%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">82%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Avg ticket resolution time</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:85%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">&lt;4hr</div>
+            <div class="kpi-actual" style="color:#0F6E56;">3.2hr</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">P1 incident response SLA</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:94%;background:#1D9E75;"></div></div>
+            <div class="kpi-target">≥90%</div>
+            <div class="kpi-actual" style="color:#0F6E56;">94%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Open P1/P2 incidents</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:45%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">≤5</div>
+            <div class="kpi-actual" style="color:#854F0B;">9</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">Store tech availability</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:97%;background:#378ADD;"></div></div>
+            <div class="kpi-target">≥99%</div>
+            <div class="kpi-actual" style="color:#185FA5;">97.4%</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-status ks-a"><i class="ti ti-minus" aria-hidden="true" style="font-size:11px;"></i></div>
+            <div class="kpi-name">User satisfaction (CSAT)</div>
+            <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:76%;background:#EF9F27;"></div></div>
+            <div class="kpi-target">4.2/5</div>
+            <div class="kpi-actual" style="color:#854F0B;">3.8</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Domain scorecard — performance vs target</div>
+      <div class="scorecard-grid">
+        <div class="score-tile">
+          <div class="score-domain">Technology health</div>
+          <div class="score-val" style="color:#0F6E56;">78<span style="font-size:12px;">/100</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:78%;background:#1D9E75;"></div></div>
+          <div class="score-delta dd-up">↑ +4 vs Q1 · Target: 80</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-domain">Cyber posture</div>
+          <div class="score-val" style="color:#854F0B;">71<span style="font-size:12px;">/100</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:71%;background:#EF9F27;"></div></div>
+          <div class="score-delta dd-warn">↑ +3 vs Q1 · Target: 85</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-domain">AI governance</div>
+          <div class="score-val" style="color:#854F0B;">3.2<span style="font-size:12px;">/5</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:64%;background:#EF9F27;"></div></div>
+          <div class="score-delta dd-up">↑ +0.4 vs Q1 · Target: 4.0</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-domain">Governance maturity</div>
+          <div class="score-val" style="color:#185FA5;">3.4<span style="font-size:12px;">/5</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:68%;background:#378ADD;"></div></div>
+          <div class="score-delta dd-up">↑ +0.3 vs Q1 · Target: 4.0</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-domain">Platform reliability</div>
+          <div class="score-val" style="color:#0F6E56;">99.2<span style="font-size:12px;">%</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:99%;background:#1D9E75;"></div></div>
+          <div class="score-delta dd-up">↑ +0.3pp · Target: 99%</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-domain">Engineering (DORA)</div>
+          <div class="score-val" style="color:#0F6E56;">7.8<span style="font-size:12px;">/10</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:78%;background:#1D9E75;"></div></div>
+          <div class="score-delta dd-up">↑ +0.6 vs Q1 · Target: 8.0</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-domain">Commercial tech</div>
+          <div class="score-val" style="color:#0F6E56;">7.8<span style="font-size:12px;">/10</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:78%;background:#1D9E75;"></div></div>
+          <div class="score-delta dd-up">↑ +0.4 vs Q1 · Target: 8.0</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-domain">Overall portfolio</div>
+          <div class="score-val" style="color:#854F0B;">6.8<span style="font-size:12px;">/10</span></div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:68%;background:#EF9F27;"></div></div>
+          <div class="score-delta dd-warn">↓ -0.2 vs Q1 · Target: 8.0</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">KPI trend — 6-quarter performance history</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Technology health &amp; cyber posture — quarterly</div></div>
+          <div style="display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:10px;height:2px;background:#1D9E75;display:inline-block;"></span>Tech health</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:10px;height:2px;background:#E24B4A;display:inline-block;border-top:2px dashed #E24B4A;"></span>Cyber posture</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:10px;height:2px;background:#D3D1C7;display:inline-block;border-top:2px dotted #D3D1C7;"></span>Target (80)</span>
+          </div>
+          <div style="position:relative;height:130px;"><canvas id="healthTrendChart" role="img" aria-label="Technology health and cyber posture trend over 6 quarters rising from Q1 2024 to Q2 2025">Tech health rising 68 to 78; Cyber posture rising 58 to 71 over 6 quarters.</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">SLA compliance &amp; incident volume — quarterly</div></div>
+          <div style="display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD;display:inline-block;"></span>SLA met %</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:10px;height:10px;border-radius:2px;background:#E24B4A;display:inline-block;"></span>Incidents</span>
+          </div>
+          <div style="position:relative;height:130px;"><canvas id="slaTrendChart" role="img" aria-label="SLA compliance rate and incident count trend over 6 quarters">SLA compliance range 91 to 99 percent; incidents range 4 to 9 over 6 quarters.</canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="kd-footer">
+    <div class="footer-meta">
+      <span>Report: Q2 FY2025</span>
+      <span>Stores: <span>650</span></span>
+      <span>Facilities: <span>120</span></span>
+      <span>Next review: <span>ExCo 10 Jun 2025</span></span>
+      <span>Classification: <span>Restricted</span></span>
+    </div>
+    <button onclick="sendPrompt('Which MGSA KPIs are most at risk of missing their FY2025 annual targets and what interventions are recommended?')">KPI risk analysis ↗</button>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+document.getElementById('kd-ts').textContent = new Date().toLocaleTimeString('en-ZA') + ' SAST';
+
+document.querySelectorAll('.period-btn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    document.querySelectorAll('.period-btn').forEach(function(x){ x.classList.remove('active'); });
+    this.classList.add('active');
+  });
+});
+
+var labels6 = ["Q1'24","Q2'24","Q3'24","Q4'24","Q1'25","Q2'25"];
+
+new Chart(document.getElementById('healthTrendChart'), {
+  type: 'line',
+  data: {
+    labels: labels6,
+    datasets: [
+      { label: 'Tech health', data: [68,70,71,73,74,78], borderColor: '#1D9E75', borderWidth: 2, pointBackgroundColor: '#1D9E75', pointRadius: [2,2,2,2,2,4], tension: 0.35, fill: false },
+      { label: 'Cyber posture', data: [58,61,62,65,68,71], borderColor: '#E24B4A', borderWidth: 2, borderDash: [5,4], pointBackgroundColor: '#E24B4A', pointRadius: [2,2,2,2,2,4], tension: 0.35, fill: false },
+      { label: 'Target', data: [80,80,80,80,80,80], borderColor: '#D3D1C7', borderWidth: 1, borderDash: [3,3], pointRadius: 0, fill: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { font: { size: 10 }, color: '#888780', maxRotation: 0 }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } },
+      y: { min: 50, max: 90, ticks: { font: { size: 10 }, color: '#888780', stepSize: 10 }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('slaTrendChart'), {
+  type: 'bar',
+  data: {
+    labels: labels6,
+    datasets: [
+      { label: 'SLA met %', data: [91,93,94,95,96,99], backgroundColor: '#B5D4F4', borderWidth: 0, borderRadius: 2, yAxisID: 'y', stack: 'a' },
+      { label: 'Incidents', data: [6,5,4,5,7,9], backgroundColor: '#E24B4A', borderWidth: 0, borderRadius: 2, yAxisID: 'y2', type: 'line', pointBackgroundColor: '#E24B4A', pointRadius: 3, tension: 0.35 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { font: { size: 10 }, color: '#888780', maxRotation: 0 }, grid: { display: false }, border: { display: false } },
+      y: { min: 85, max: 100, ticks: { font: { size: 10 }, color: '#888780', callback: function(v){ return v+'%'; } }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false }, position: 'left' },
+      y2: { min: 0, max: 15, ticks: { font: { size: 10 }, color: '#A32D2D', stepSize: 5 }, grid: { display: false }, border: { display: false }, position: 'right' }
+    }
+  }
+});
+</script>
